@@ -285,6 +285,24 @@ describe("plugin", () => {
     plugin.stop();
   });
 
+  test("declares its paths event-driven so the server never times them out", () => {
+    plugin.start({ pollInterval: 60, probe: fakeProbe });
+    const contracts = {};
+    for (const { delta } of app.getMessages()) {
+      for (const u of delta.updates || []) {
+        for (const m of u.meta || []) {
+          contracts[m.path] = m.value.updateContract;
+        }
+      }
+    }
+    assert.deepStrictEqual(contracts, {
+      [pluginFactory.STATE_PATH]: "event",
+      [pluginFactory.PING_PATH]: "event",
+      [pluginFactory.SPEED_PATH]: "event",
+    });
+    plugin.stop();
+  });
+
   test("feeds watched delta paths into the evaluator", async () => {
     // Inject a fake probe so the test is deterministic and never hits the
     // network. An `online` override needs reachability confirmed before

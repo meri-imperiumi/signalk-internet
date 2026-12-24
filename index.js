@@ -428,6 +428,9 @@ module.exports = (app) => {
       evaluator.forceProbe();
 
       // Send meta so consumers know the units and meaning of our paths.
+      // The paths are declared event-driven: a probe can be ten minutes or
+      // more away, and a server that enforces data timeouts would otherwise
+      // null them in between. The last value stands until the next one.
       app.handleMessage(PLUGIN_ID, {
         context: "vessels.self",
         updates: [
@@ -439,6 +442,7 @@ module.exports = (app) => {
                   displayName: "Internet state",
                   description:
                     "Unified internet connectivity state: online, offline, metered, or captive",
+                  updateContract: "event",
                 },
               },
               {
@@ -448,6 +452,7 @@ module.exports = (app) => {
                   displayName: "Internet ping",
                   description:
                     "Round-trip latency to the verification endpoint",
+                  updateContract: "event",
                 },
               },
               {
@@ -457,6 +462,7 @@ module.exports = (app) => {
                   displayName: "Internet download speed",
                   description:
                     "Download throughput measured by the last successful speed test",
+                  updateContract: "event",
                 },
               },
             ],
